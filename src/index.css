@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+:root {
+  --misa-navy: #0f294a;
+  --misa-accent: #9be931;
+  --misa-border: #cbd5e1;
+  --misa-bg: #ffffff;
+  --misa-surface: #f8fafc;
+  --misa-text: #111827;
+  --misa-muted: #6b7280;
+}
+
+@layer base {
+  html {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--misa-text);
+    background-color: var(--misa-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--misa-surface);
+    color: var(--misa-text);
+  }
+}
+
+/* MISA Official Grid Table */
+.misa-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--misa-bg);
+  color: var(--misa-text);
+  font-size: 13.5px;
+}
+
+.misa-table th,
+.misa-table td {
+  border: 1px solid var(--misa-border);
+  padding: 9px 12px;
+  vertical-align: top;
+}
+
+.misa-table thead th {
+  background-color: var(--misa-navy);
+  color: #ffffff;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Smooth CSS Grid Accordion */
+.accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.accordion-content.open {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Sliding Underline for Navigation Tabs */
+.nav-sliding-underline {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, width;
+}
+
+/* Subtle Cart Bounce & #9BE931 Badge Pulse */
+@keyframes cartBounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-3px) scale(1.025);
+  }
+  70% {
+    transform: translateY(0) scale(0.99);
+  }
+}
+
+@keyframes badgePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(155, 233, 49, 0.85);
+  }
+  100% {
+    box-shadow: 0 0 0 11px rgba(155, 233, 49, 0);
+  }
+}
+
+.cart-bounce {
+  animation: cartBounce 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.badge-pulse {
+  animation: badgePulse 560ms ease-out;
+}
+
+/* 3 Breathing Dots for AI Processing */
+@keyframes aiDotBreathe {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.82);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.ai-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ai-dots span {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: #9be931;
+  animation: aiDotBreathe 1.2s infinite ease-in-out;
+}
+
+.ai-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.ai-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .accordion-content,
+  .nav-sliding-underline,
+  .cart-bounce,
+  .badge-pulse,
+  .ai-dots span {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Print / PDF Styles: Disable All Animations & Keep Sharp MISA Layout */
+@media print {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 12px !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-exact,
+  .misa-table thead th {
+    background-color: #0f294a !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-exact-bg {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-exact-accent {
+    background-color: #9be931 !important;
+    color: #0f294a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-sale-red {
+    color: #dc2626 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .misa-table {
+    font-size: 11.5px !important;
+    page-break-inside: auto;
+  }
+
+  .misa-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  body.preview-modal-open .main-workspace-shell {
+    display: none !important;
+  }
+
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Báo giá Phần mềm MISA",
+  "description": "Công cụ lập, so sánh và xuất báo giá phần mềm MISA theo danh mục bán lẻ và thuê dịch vụ, tích hợp trợ lý AI tư vấn cấu hình.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
