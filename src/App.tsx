@@ -38,8 +38,7 @@ const DEFAULT_POLICY: PolicyConfig = {
   bankAccount: '112000001888',
   bankName: 'Ngân hàng TMCP Công Thương Việt Nam (VietinBank) - CN Hà Nội',
   transferContent: '[MST / Tên doanh nghiệp] thanh toán phần mềm MISA',
-  refundNote:
-    '• MISA ASP Kế toán: 15 nghiệp vụ, tối đa 03 dữ liệu/năm tài chính, không đáp ứng doanh nghiệp đa chi nhánh.\n• Phí thuê bao thanh toán tối thiểu theo chu kỳ đã chọn. Hóa đơn điện tử, chữ ký số và tài nguyên đã kích hoạt không áp dụng hoàn hủy.',
+  refundNote: '',
 };
 
 function getTodayIso(): string {

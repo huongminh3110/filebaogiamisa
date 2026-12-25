@@ -31,7 +31,7 @@ export default function PolicyFooter({
             onChange={(e) => update('showPolicy', e.target.checked)}
             className="rounded border-[#CBD5E1] accent-[#0F294A]"
           />
-          <span>Hiển thị khối STK thanh toán, ngân hàng &amp; quy định hoàn/hủy</span>
+          <span>Hiển thị thông tin STK thanh toán &amp; ngân hàng</span>
         </label>
 
         {policy.showPolicy && (
@@ -103,52 +103,31 @@ export default function PolicyFooter({
                   className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:ring-2 focus:ring-[#9BE931]"
                 />
               </div>
-              <div className="md:col-span-2">
-                <label className="block text-[12px] font-semibold text-[#111827] mb-1">
-                  Quy định hoàn/hủy &amp; triển khai
-                </label>
-                <textarea
-                  rows={3}
-                  value={policy.refundNote}
-                  onChange={(e) => update('refundNote', e.target.value)}
-                  className="w-full px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:ring-2 focus:ring-[#9BE931]"
-                />
-              </div>
+              <div className="md:col-span-2 hidden" />
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[12.5px] leading-relaxed text-[#111827]">
-              <div>
-                <h3 className="font-bold text-[#0F294A] mb-1.5">
-                  1. THÔNG TIN THANH TOÁN CHUYỂN KHOẢN
-                </h3>
-                <div className="space-y-0.5">
-                  <div>
-                    <span className="text-[#6B7280]">Đơn vị thụ hưởng: </span>
-                    <strong className="font-semibold">{policy.bankOwner}</strong>
-                  </div>
-                  <div>
-                    <span className="text-[#6B7280]">Số tài khoản: </span>
-                    <strong className="font-semibold tabular-nums text-[#0F294A]">
-                      {policy.bankAccount}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="text-[#6B7280]">Ngân hàng: </span>
-                    <span>{policy.bankName}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#6B7280]">Nội dung CK: </span>
-                    <em className="text-[#111827]">{policy.transferContent}</em>
-                  </div>
+            <div className="text-[12.5px] leading-relaxed text-[#111827]">
+              <h3 className="font-bold text-[#0F294A] mb-1.5">
+                THÔNG TIN THANH TOÁN CHUYỂN KHOẢN
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5">
+                <div>
+                  <span className="text-[#6B7280]">Đơn vị thụ hưởng: </span>
+                  <strong className="font-semibold">{policy.bankOwner}</strong>
                 </div>
-              </div>
-
-              <div>
-                <h3 className="font-bold text-[#0F294A] mb-1.5">
-                  2. QUY ĐỊNH CHUNG &amp; HOÀN HỦY
-                </h3>
-                <div className="whitespace-pre-line text-[#111827]">
-                  {policy.refundNote}
+                <div>
+                  <span className="text-[#6B7280]">Số tài khoản: </span>
+                  <strong className="font-semibold tabular-nums text-[#0F294A]">
+                    {policy.bankAccount}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[#6B7280]">Ngân hàng: </span>
+                  <span>{policy.bankName}</span>
+                </div>
+                <div>
+                  <span className="text-[#6B7280]">Nội dung CK: </span>
+                  <em className="text-[#111827]">{policy.transferContent}</em>
                 </div>
               </div>
             </div>

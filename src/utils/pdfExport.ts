@@ -288,21 +288,18 @@ function drawPolicyBlock(
   if (!policy.showPolicy) return;
   const pageHeight = doc.internal.pageSize.getHeight();
   const contentWidth = pageWidth - marginX * 2;
-  const colGap = 10;
-  const colW = (contentWidth - colGap) / 2;
 
   doc.setFont(FONT_NAME, 'normal');
   doc.setFontSize(8);
 
-  const leftLines = [
+  const lines = [
     `Đơn vị thụ hưởng: ${policy.bankOwner}`,
     `Số tài khoản: ${policy.bankAccount}`,
     `Ngân hàng: ${policy.bankName}`,
     `Nội dung CK: ${policy.transferContent}`,
-  ].flatMap((line) => doc.splitTextToSize(line, colW));
+  ].flatMap((line) => doc.splitTextToSize(line, contentWidth));
 
-  const rightLines = doc.splitTextToSize(policy.refundNote || '', colW);
-  const blockHeight = Math.max(leftLines.length, rightLines.length) * 3.9 + 12;
+  const blockHeight = lines.length * 3.9 + 12;
 
   let y = startY;
   if (y + blockHeight > pageHeight - 14) {
@@ -315,28 +312,15 @@ function drawPolicyBlock(
   doc.line(marginX, y, pageWidth - marginX, y);
   y += 5;
 
-  // Left column
   doc.setFont(FONT_NAME, 'bold');
   doc.setFontSize(8.4);
   doc.setTextColor(...NAVY);
-  doc.text('1. THÔNG TIN THANH TOÁN CHUYỂN KHOẢN', marginX, y);
+  doc.text('THÔNG TIN THANH TOÁN CHUYỂN KHOẢN', marginX, y);
 
   doc.setFont(FONT_NAME, 'normal');
   doc.setFontSize(8);
   doc.setTextColor(...TEXT);
-  doc.text(leftLines, marginX, y + 4.8);
-
-  // Right column
-  const rightX = marginX + colW + colGap;
-  doc.setFont(FONT_NAME, 'bold');
-  doc.setFontSize(8.4);
-  doc.setTextColor(...NAVY);
-  doc.text('2. QUY ĐỊNH CHUNG & HOÀN HỦY', rightX, y);
-
-  doc.setFont(FONT_NAME, 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(...TEXT);
-  doc.text(rightLines, rightX, y + 4.8);
+  doc.text(lines, marginX, y + 4.8);
 }
 
 function addPageNumbers(doc: jsPDF, marginX: number) {

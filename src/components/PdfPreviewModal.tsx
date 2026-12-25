@@ -623,11 +623,11 @@ export default function PdfPreviewModal({
 
             {/* Policy Block */}
             {policy.showPolicy && (
-              <div className="pt-4 border-t border-[#CBD5E1] grid grid-cols-1 sm:grid-cols-2 gap-6 text-[11.5px] leading-relaxed">
-                <div className="space-y-1">
-                  <div className="font-bold text-[#0F294A]">
-                    1. THÔNG TIN THANH TOÁN CHUYỂN KHOẢN
-                  </div>
+              <div className="pt-4 border-t border-[#CBD5E1] text-[11.5px] leading-relaxed space-y-1">
+                <div className="font-bold text-[#0F294A]">
+                  THÔNG TIN THANH TOÁN CHUYỂN KHOẢN
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5">
                   <div>Đơn vị thụ hưởng: {policy.bankOwner}</div>
                   <div>
                     Số tài khoản:{' '}
@@ -635,13 +635,6 @@ export default function PdfPreviewModal({
                   </div>
                   <div>Ngân hàng: {policy.bankName}</div>
                   <div>Nội dung CK: {policy.transferContent}</div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="font-bold text-[#0F294A]">
-                    2. QUY ĐỊNH CHUNG &amp; HOÀN HỦY
-                  </div>
-                  <div className="whitespace-pre-line">{policy.refundNote}</div>
                 </div>
               </div>
             )}
