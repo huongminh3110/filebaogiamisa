@@ -36,6 +36,7 @@ export interface CatalogItem {
   isMaintFee?: boolean;
   internalFlag?: string;
   isCustom?: boolean;
+  isEdited?: boolean;
 }
 
 export interface CartItem extends CatalogItem {

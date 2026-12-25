@@ -211,9 +211,9 @@ export default function ComparisonTable({
                                     {item.desc ? ` · ${item.desc}` : ''}
                                   </div>
                                   {item.bonusNote && (
-                                    <div className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#DC2626] print-sale-red">
-                                      <Gift className="w-3 h-3 shrink-0" />
-                                      <span>{item.bonusNote}</span>
+                                    <div className="mt-1 flex items-start gap-1.5 text-[11.5px] font-semibold text-[#DC2626] print-sale-red leading-snug">
+                                      <Gift className="w-3 h-3 shrink-0 mt-0.5" />
+                                      <span className="whitespace-pre-line">{item.bonusNote}</span>
                                     </div>
                                   )}
                                   <div className="mt-1 flex items-baseline gap-2 tabular-nums">
@@ -267,7 +267,7 @@ export default function ComparisonTable({
               {keys.map((k) => (
                 <td key={k} className="tabular-nums font-bold text-[#DC2626] print-sale-red">
                   {totalsMap[k].totalDiscount > 0
-                    ? `-${formatVND(totalsMap[k].totalDiscount)} (Giảm ${totalsMap[k].discountPercent}%)`
+                    ? `-${formatVND(totalsMap[k].totalDiscount)}`
                     : '0đ'}
                 </td>
               ))}

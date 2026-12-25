@@ -134,6 +134,10 @@ export default function HeaderBlock({
             )}
           </div>
         </div>
+
+        <p className="mt-2.5 text-[12.5px] italic text-[#374151]">
+          MISA xin gửi tới khách hàng báo giá chi tiết sản phẩm dịch vụ đã lựa chọn như sau:
+        </p>
       </div>
 
       {/* Controls & Editor Drawer (Hidden on print) */}

@@ -1,4 +1,4 @@
-import { FileText, Gift } from 'lucide-react';
+import { Edit2, FileText, Gift } from 'lucide-react';
 import { CartItem, PlanKey, QuotePlans } from '../types';
 import {
   calcPlanTotals,
@@ -17,6 +17,7 @@ interface OrderSummaryProps {
   finalPlanKey: PlanKey | null;
   onSwitchSource: (key: PlanKey | null) => void;
   onGoToCatalog: () => void;
+  onEditItem?: (item: CartItem) => void;
 }
 
 const ORDERED_KEYS: PlanKey[] = ['A', 'B', 'C', 'D'];
@@ -31,6 +32,7 @@ export default function OrderSummary({
   finalPlanKey,
   onSwitchSource,
   onGoToCatalog,
+  onEditItem,
 }: OrderSummaryProps) {
   const totals = calcPlanTotals(items, vatRate, voucher);
   const savedKeys = ORDERED_KEYS.filter((k) => Boolean(plans[k]));
@@ -38,46 +40,54 @@ export default function OrderSummary({
   return (
     <section className="bg-white border border-[#CBD5E1] rounded-lg p-5 mb-6 print:border-0 print:p-0 print:mb-4">
       {/* Header & Source Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="text-[16px] font-bold text-[#0F294A]">{title}</h2>
-          {finalPlanKey && (
-            <span className="inline-flex items-center px-2 py-0.5 text-[11.5px] font-bold bg-[#9BE931] text-[#0F294A] rounded print-exact-accent">
-              Đã chọn PA {finalPlanKey}
-            </span>
-          )}
-        </div>
+      {(title || finalPlanKey || savedKeys.length > 0) && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-3 mb-4 ${
+            !title && !finalPlanKey ? 'no-print' : ''
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-2.5">
+            {title && (
+              <h2 className="text-[16px] font-bold text-[#0F294A]">{title}</h2>
+            )}
+            {finalPlanKey && (
+              <span className="inline-flex items-center px-2 py-0.5 text-[11.5px] font-bold bg-[#9BE931] text-[#0F294A] rounded print-exact-accent">
+                Đã chọn PA {finalPlanKey}
+              </span>
+            )}
+          </div>
 
-        {savedKeys.length > 0 && (
-          <div className="no-print flex flex-wrap items-center gap-1 p-1 bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[12px]">
-            <button
-              type="button"
-              onClick={() => onSwitchSource(null)}
-              className={`px-2.5 py-1 rounded font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                finalPlanKey === null
-                  ? 'bg-[#0F294A] text-white'
-                  : 'text-[#6B7280] hover:text-[#111827]'
-              }`}
-            >
-              Giỏ hàng
-            </button>
-            {savedKeys.map((k) => (
+          {savedKeys.length > 0 && (
+            <div className="no-print flex flex-wrap items-center gap-1 p-1 bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[12px]">
               <button
-                key={k}
                 type="button"
-                onClick={() => onSwitchSource(k)}
+                onClick={() => onSwitchSource(null)}
                 className={`px-2.5 py-1 rounded font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  finalPlanKey === k
+                  finalPlanKey === null
                     ? 'bg-[#0F294A] text-white'
                     : 'text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
-                PA {k}
+                Giỏ hàng
               </button>
-            ))}
-          </div>
-        )}
-      </div>
+              {savedKeys.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => onSwitchSource(k)}
+                  className={`px-2.5 py-1 rounded font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    finalPlanKey === k
+                      ? 'bg-[#0F294A] text-white'
+                      : 'text-[#6B7280] hover:text-[#111827]'
+                  }`}
+                >
+                  PA {k}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="py-10 text-center">
@@ -123,16 +133,29 @@ export default function OrderSummary({
                         {idx + 1}
                       </td>
                       <td>
-                        <div className="font-semibold text-[#111827]">
-                          {item.name}
-                          {item.internalFlag && (
-                            <span
-                              className={`ml-2 inline-block px-1.5 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300 rounded ${
-                                showInternalFlagsInPrint ? '' : 'no-print'
-                              }`}
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="font-semibold text-[#111827]">
+                            {item.name}
+                            {item.internalFlag && (
+                              <span
+                                className={`ml-2 inline-block px-1.5 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300 rounded ${
+                                  showInternalFlagsInPrint ? '' : 'no-print'
+                                }`}
+                              >
+                                {item.internalFlag}
+                              </span>
+                            )}
+                          </div>
+                          {onEditItem && (
+                            <button
+                              type="button"
+                              onClick={() => onEditItem(item)}
+                              title="Sửa tên, giá hoặc quà tặng của mục này"
+                              aria-label={`Sửa ${item.name}`}
+                              className="no-print p-1 text-[#6B7280] hover:text-[#0F294A] hover:bg-slate-100 rounded transition-colors cursor-pointer shrink-0"
                             >
-                              {item.internalFlag}
-                            </span>
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
                           )}
                         </div>
                         {item.desc && (
@@ -141,14 +164,14 @@ export default function OrderSummary({
                           </div>
                         )}
                         {item.bonusNote && (
-                          <div className="mt-1 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#DC2626] print-sale-red">
-                            <Gift className="w-3.5 h-3.5 shrink-0" />
-                            <span>{item.bonusNote}</span>
+                          <div className="mt-1 flex items-start gap-1.5 text-[12px] font-semibold text-[#DC2626] print-sale-red leading-snug">
+                            <Gift className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                            <span className="whitespace-pre-line">{item.bonusNote}</span>
                           </div>
                         )}
                       </td>
                       <td className="tabular-nums text-[#111827] whitespace-nowrap">
-                        {item.qty} × {item.unit}
+                        {item.qty > 1 ? `${item.qty} × ${item.unit}` : item.unit}
                       </td>
                       <td className="tabular-nums text-right whitespace-nowrap">
                         {lineDiscount > 0 ? (
@@ -198,11 +221,6 @@ export default function OrderSummary({
                     </td>
                     <td className="tabular-nums text-right font-bold text-[15px] text-[#DC2626] print-sale-red whitespace-nowrap">
                       -{formatVND(totals.totalDiscount)}
-                      {totals.discountPercent > 0 && (
-                        <span className="block text-[11.5px] font-bold text-[#B91C1C]">
-                          (Giảm {totals.discountPercent}%)
-                        </span>
-                      )}
                     </td>
                   </tr>
                 )}
@@ -236,42 +254,12 @@ export default function OrderSummary({
             </table>
           </div>
 
-          {/* Vietnamese currency words & Automatic Cost Analysis */}
-          <div className="mt-4 pt-3.5 border-t border-[#CBD5E1] grid grid-cols-1 lg:grid-cols-2 gap-4 text-[13px]">
-            <div>
-              <span className="font-semibold text-[#0F294A]">Số tiền bằng chữ: </span>
-              <span className="italic text-[#111827]">
-                {numberToVietnameseWords(totals.grandTotal)}
-              </span>
-            </div>
-
-            <div className="lg:text-right text-[#111827] tabular-nums">
-              <span className="font-semibold text-[#0F294A]">Phân tích chi phí: </span>
-              <span>
-                Tiết kiệm{' '}
-                <strong className="font-bold text-[#DC2626] print-sale-red">
-                  {formatVND(totals.totalDiscount)}
-                </strong>
-                {totals.discountPercent > 0 ? (
-                  <strong className="text-[#DC2626] print-sale-red">
-                    {' '}
-                    ({totals.discountPercent}%)
-                  </strong>
-                ) : (
-                  ''
-                )}
-              </span>
-              <span className="mx-1.5 text-[#6B7280]" aria-hidden="true">
-                ·
-              </span>
-              <span>
-                Bình quân{' '}
-                <strong className="text-[#0F294A]">
-                  {formatVND(totals.perYear)}/năm
-                </strong>{' '}
-                (~{formatVND(totals.perMonth)}/tháng · {totals.maxYears} năm)
-              </span>
-            </div>
+          {/* Vietnamese currency words */}
+          <div className="mt-4 pt-3.5 border-t border-[#CBD5E1] text-[13px]">
+            <span className="font-semibold text-[#0F294A]">Số tiền bằng chữ: </span>
+            <span className="italic text-[#111827]">
+              {numberToVietnameseWords(totals.grandTotal)}
+            </span>
           </div>
         </>
       )}

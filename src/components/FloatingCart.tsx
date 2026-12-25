@@ -163,8 +163,11 @@ export default function FloatingCart({
                       <div className="text-[12.5px] font-semibold text-[#111827] leading-snug">
                         {item.name}
                       </div>
+                      <div className="text-[11px] text-[#6B7280] leading-snug">
+                        {item.unit}
+                      </div>
                       {item.bonusNote && (
-                        <div className="text-[11px] font-semibold text-[#DC2626] mt-0.5 leading-snug">
+                        <div className="text-[11px] font-semibold text-[#DC2626] mt-0.5 leading-snug whitespace-pre-line">
                           {item.bonusNote}
                         </div>
                       )}

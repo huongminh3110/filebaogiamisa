@@ -347,6 +347,11 @@ export default function CatalogSection({
                                               Tùy chỉnh
                                             </span>
                                           )}
+                                          {!item.isCustom && item.isEdited && (
+                                            <span className="inline-block px-1.5 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300 rounded">
+                                              Đã sửa
+                                            </span>
+                                          )}
                                           {item.internalFlag && (
                                             <span className="inline-block px-1.5 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300 rounded">
                                               Nội bộ: {item.internalFlag}
@@ -363,9 +368,9 @@ export default function CatalogSection({
                                           )}
                                         </div>
                                         {item.bonusNote && (
-                                          <div className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#DC2626]">
-                                            <Gift className="w-3.5 h-3.5 shrink-0" />
-                                            <span>{item.bonusNote}</span>
+                                          <div className="mt-1 flex items-start gap-1.5 text-[11.5px] font-semibold text-[#DC2626] leading-snug">
+                                            <Gift className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                                            <span className="whitespace-pre-line">{item.bonusNote}</span>
                                           </div>
                                         )}
                                       </td>
@@ -414,27 +419,26 @@ export default function CatalogSection({
                                             )}
                                           </button>
 
+                                          <button
+                                            type="button"
+                                            onClick={() => onEditCustom(item)}
+                                            title="Sửa trực tiếp sản phẩm / dịch vụ"
+                                            aria-label={`Sửa ${item.name}`}
+                                            className="p-1.5 text-[#0F294A] bg-white border border-[#CBD5E1] rounded hover:bg-slate-100 cursor-pointer"
+                                          >
+                                            <Edit2 className="w-3.5 h-3.5" />
+                                          </button>
+
                                           {item.isCustom && (
-                                            <>
-                                              <button
-                                                type="button"
-                                                onClick={() => onEditCustom(item)}
-                                                title="Sửa mục tùy chỉnh"
-                                                aria-label={`Sửa ${item.name}`}
-                                                className="p-1.5 text-[#0F294A] bg-white border border-[#CBD5E1] rounded hover:bg-slate-100 cursor-pointer"
-                                              >
-                                                <Edit2 className="w-3.5 h-3.5" />
-                                              </button>
-                                              <button
-                                                type="button"
-                                                onClick={() => onDeleteCustom(item.id)}
-                                                title="Xóa mục tùy chỉnh"
-                                                aria-label={`Xóa ${item.name}`}
-                                                className="p-1.5 text-red-600 bg-white border border-[#CBD5E1] rounded hover:bg-red-50 cursor-pointer"
-                                              >
-                                                <Trash2 className="w-3.5 h-3.5" />
-                                              </button>
-                                            </>
+                                            <button
+                                              type="button"
+                                              onClick={() => onDeleteCustom(item.id)}
+                                              title="Xóa mục tùy chỉnh"
+                                              aria-label={`Xóa ${item.name}`}
+                                              className="p-1.5 text-red-600 bg-white border border-[#CBD5E1] rounded hover:bg-red-50 cursor-pointer"
+                                            >
+                                              <Trash2 className="w-3.5 h-3.5" />
+                                            </button>
                                           )}
                                         </div>
                                       </td>

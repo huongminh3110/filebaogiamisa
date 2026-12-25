@@ -21,6 +21,7 @@ interface CustomItemModalProps {
   editingItem: CatalogItem | null;
   onClose: () => void;
   onSave: (data: CustomItemFormData) => void;
+  onRevert?: (id: string) => void;
 }
 
 export default function CustomItemModal({
@@ -29,6 +30,7 @@ export default function CustomItemModal({
   editingItem,
   onClose,
   onSave,
+  onRevert,
 }: CustomItemModalProps) {
   const [form, setForm] = useState<CustomItemFormData>({
     groupId: initialGroupId,
@@ -106,7 +108,11 @@ export default function CustomItemModal({
       >
         <div className="flex items-center justify-between px-5 py-3.5 bg-[#0F294A] text-white">
           <h3 id="custom-item-modal-title" className="text-[15px] font-bold">
-            {editingItem ? 'Sửa mục tùy chỉnh' : 'Thêm mục tùy chỉnh vào danh mục'}
+            {editingItem
+              ? editingItem.isCustom
+                ? 'Sửa mục tùy chỉnh'
+                : 'Sửa sản phẩm / dịch vụ mẫu'
+              : 'Thêm mục tùy chỉnh vào danh mục'}
           </h3>
           <button
             type="button"
@@ -119,21 +125,36 @@ export default function CustomItemModal({
         </div>
 
         <div className="p-5 space-y-3.5">
-          <div>
-            <label className="block text-[12px] font-semibold text-[#111827] mb-1">
-              Thuộc nhóm sản phẩm
-            </label>
-            <select
-              value={form.groupId}
-              onChange={(e) => setForm({ ...form, groupId: e.target.value as GroupId })}
-              className="w-full px-3 py-2 text-[13px] text-[#111827] bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:ring-2 focus:ring-[#9BE931] focus:border-[#0F294A]"
-            >
-              {GROUPS.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[12px] font-semibold text-[#111827] mb-1">
+                Thuộc nhóm sản phẩm
+              </label>
+              <select
+                value={form.groupId}
+                onChange={(e) => setForm({ ...form, groupId: e.target.value as GroupId })}
+                className="w-full px-3 py-2 text-[13px] text-[#111827] bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:ring-2 focus:ring-[#9BE931] focus:border-[#0F294A]"
+              >
+                {GROUPS.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[12px] font-semibold text-[#111827] mb-1">
+                Nhóm con <span className="font-normal text-[#6B7280]">(tùy chọn)</span>
+              </label>
+              <input
+                type="text"
+                value={form.subGroup}
+                onChange={(e) => setForm({ ...form, subGroup: e.target.value })}
+                placeholder="VD: COMBO ASP CƠ BẢN"
+                className="w-full px-3 py-2 text-[13px] text-[#111827] bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:ring-2 focus:ring-[#9BE931] focus:border-[#0F294A]"
+              />
+            </div>
           </div>
 
           <div>
@@ -220,13 +241,13 @@ export default function CustomItemModal({
 
           <div>
             <label className="block text-[12px] font-semibold text-[#111827] mb-1">
-              Tặng số hóa đơn / Quà tặng kèm <span className="font-normal text-[#6B7280]">(tùy chọn)</span>
+              Tặng số hóa đơn / Quà tặng kèm <span className="font-normal text-[#6B7280]">(Enter để xuống hàng từng mục)</span>
             </label>
-            <input
-              type="text"
+            <textarea
+              rows={3}
               value={form.bonusNote}
               onChange={(e) => setForm({ ...form, bonusNote: e.target.value })}
-              placeholder="VD: Tặng thêm 1.000 số hóa đơn (tổng thực nhận 2.000 số)"
+              placeholder={'Tặng kèm:\n+ 900 số HĐ đầu ra\n+ 900 INBOT đầu vào'}
               className="w-full px-3 py-2 text-[13px] text-[#111827] bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:ring-2 focus:ring-[#9BE931] focus:border-[#0F294A]"
             />
           </div>
@@ -245,20 +266,33 @@ export default function CustomItemModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-5 py-3.5 bg-[#F8FAFC] border-t border-[#CBD5E1]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 text-[13px] font-medium text-[#111827] bg-white border border-[#CBD5E1] rounded-md hover:bg-slate-50 cursor-pointer"
-          >
-            Hủy
-          </button>
-          <button
-            type="submit"
-            className="px-4 py-1.5 text-[13px] font-semibold text-[#0F294A] bg-[#9BE931] border border-[#82cc1d] rounded-md hover:bg-[#8ede22] cursor-pointer"
-          >
-            {editingItem ? 'Cập nhật mục' : 'Lưu vào danh mục'}
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[#F8FAFC] border-t border-[#CBD5E1]">
+          <div>
+            {editingItem && !editingItem.isCustom && editingItem.isEdited && onRevert && (
+              <button
+                type="button"
+                onClick={() => onRevert(editingItem.id)}
+                className="px-3 py-1.5 text-[12.5px] font-medium text-amber-800 bg-amber-50 border border-amber-300 rounded-md hover:bg-amber-100 cursor-pointer"
+              >
+                Khôi phục bản gốc
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-1.5 text-[13px] font-medium text-[#111827] bg-white border border-[#CBD5E1] rounded-md hover:bg-slate-50 cursor-pointer"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-1.5 text-[13px] font-semibold text-[#0F294A] bg-[#9BE931] border border-[#82cc1d] rounded-md hover:bg-[#8ede22] cursor-pointer"
+            >
+              {editingItem ? 'Lưu thay đổi' : 'Lưu vào danh mục'}
+            </button>
+          </div>
         </div>
       </form>
     </div>

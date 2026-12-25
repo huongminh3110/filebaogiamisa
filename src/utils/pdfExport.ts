@@ -275,7 +275,18 @@ function drawLetterhead(
     rightInfoY += consultLines.length * 4.1;
   }
 
-  return Math.max(leftInfoY, rightInfoY) + 3.5;
+  let nextY = Math.max(leftInfoY, rightInfoY) + 1.8;
+  doc.setFont(FONT_NAME, 'italic');
+  doc.setFontSize(8.5);
+  doc.setTextColor(55, 65, 81);
+  const introLines = doc.splitTextToSize(
+    'MISA xin gửi tới khách hàng báo giá chi tiết sản phẩm dịch vụ đã lựa chọn như sau:',
+    contentWidth
+  );
+  doc.text(introLines, marginX, nextY);
+  nextY += introLines.length * 4.1 + 2.5;
+
+  return nextY;
 }
 
 function drawPolicyBlock(
@@ -484,10 +495,10 @@ export async function exportQuotePdf(options: ExportPdfOptions): Promise<string>
               it.internalFlag && showInternalFlags
                 ? ` [${it.internalFlag}]`
                 : '';
-            const bonus = it.bonusNote ? `\n• ${it.bonusNote}` : '';
+            const bonus = it.bonusNote ? `\n${it.bonusNote}` : '';
             const desc = it.desc ? `\n${it.desc}` : '';
             const price = formatVND(it.unitPrice * it.qty);
-            return `${it.name}${it.qty > 1 ? ` × ${it.qty}` : ''}${flag} — ${price}${bonus}${desc}`;
+            return `${it.name} (${it.unit})${it.qty > 1 ? ` × ${it.qty}` : ''}${flag} — ${price}${bonus}${desc}`;
           });
           const colGroupSum = groupItems.reduce(
             (s, it) => s + it.unitPrice * it.qty,
@@ -526,7 +537,7 @@ export async function exportQuotePdf(options: ExportPdfOptions): Promise<string>
       ...planKeys.map((k) => ({
         content:
           totalsMap[k].totalDiscount > 0
-            ? `-${formatVND(totalsMap[k].totalDiscount)} (Giảm ${totalsMap[k].discountPercent}%)`
+            ? `-${formatVND(totalsMap[k].totalDiscount)}`
             : '0đ',
         styles: {
           fontStyle: 'bold' as const,
@@ -640,23 +651,29 @@ export async function exportQuotePdf(options: ExportPdfOptions): Promise<string>
   // ============ ORDER SUMMARY PDF (PORTRAIT A4) ============
   const totals = calcPlanTotals(orderItems, meta.vatRate, orderVoucher);
 
-  doc.setFont(FONT_NAME, 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...NAVY);
-  const titleW = doc.getTextWidth(orderTitle);
-  doc.text(orderTitle, marginX, y);
-
-  if (finalPlanKey) {
-    const badgeText = `Đã chọn PA ${finalPlanKey}`;
-    doc.setFontSize(8);
-    const bw = doc.getTextWidth(badgeText) + 6;
-    const bx = Math.min(pageWidth - marginX - bw, marginX + titleW + 4);
-    doc.setFillColor(...ACCENT);
-    doc.roundedRect(bx, y - 3.8, bw, 5, 1, 1, 'F');
+  if (orderTitle || finalPlanKey) {
+    doc.setFont(FONT_NAME, 'bold');
+    doc.setFontSize(10.5);
     doc.setTextColor(...NAVY);
-    doc.text(badgeText, bx + 3, y - 0.3);
+    const titleW = orderTitle ? doc.getTextWidth(orderTitle) : 0;
+    if (orderTitle) {
+      doc.text(orderTitle, marginX, y);
+    }
+
+    if (finalPlanKey) {
+      const badgeText = `Đã chọn PA ${finalPlanKey}`;
+      doc.setFontSize(8);
+      const bw = doc.getTextWidth(badgeText) + 6;
+      const bx = orderTitle
+        ? Math.min(pageWidth - marginX - bw, marginX + titleW + 4)
+        : marginX;
+      doc.setFillColor(...ACCENT);
+      doc.roundedRect(bx, y - 3.8, bw, 5, 1, 1, 'F');
+      doc.setTextColor(...NAVY);
+      doc.text(badgeText, bx + 3, y - 0.3);
+    }
+    y += 3.5;
   }
-  y += 3.5;
 
   const bodyRows: RowInput[] = orderItems.map((item, idx) => {
     const baseUnit = Math.max(item.listPrice || 0, item.unitPrice);
@@ -669,12 +686,12 @@ export async function exportQuotePdf(options: ExportPdfOptions): Promise<string>
       item.internalFlag && showInternalFlags ? ` [${item.internalFlag}]` : '';
     lines.push(`${item.name}${flag}`);
     if (item.desc) lines.push(item.desc);
-    if (item.bonusNote) lines.push(`• ${item.bonusNote}`);
+    if (item.bonusNote) lines.push(item.bonusNote);
 
     return [
       { content: String(idx + 1), styles: { halign: 'center' as const } },
       { content: lines.join('\n') },
-      { content: `${item.qty} × ${item.unit}` },
+      { content: item.qty > 1 ? `${item.qty} × ${item.unit}` : item.unit },
       {
         content:
           lineDiscount > 0
@@ -731,9 +748,7 @@ export async function exportQuotePdf(options: ExportPdfOptions): Promise<string>
         },
       },
       {
-        content: `-${formatVND(totals.totalDiscount)}${
-          totals.discountPercent > 0 ? `\n(Giảm ${totals.discountPercent}%)` : ''
-        }`,
+        content: `-${formatVND(totals.totalDiscount)}`,
         styles: {
           halign: 'right' as const,
           fontStyle: 'bold' as const,
@@ -828,7 +843,7 @@ export async function exportQuotePdf(options: ExportPdfOptions): Promise<string>
     afterY = 14;
   }
 
-  // Vietnamese words & Cost analysis
+  // Vietnamese words
   doc.setFont(FONT_NAME, 'bold');
   doc.setFontSize(8.8);
   doc.setTextColor(...NAVY);
@@ -841,29 +856,7 @@ export async function exportQuotePdf(options: ExportPdfOptions): Promise<string>
     pageWidth - marginX * 2 - 30
   );
   doc.text(wordsLines, marginX + 29.5, afterY);
-  afterY += wordsLines.length * 4.4 + 1.5;
-
-  doc.setFont(FONT_NAME, 'bold');
-  doc.setFontSize(8.6);
-  doc.setTextColor(...NAVY);
-  doc.text('Phân tích chi phí:', marginX, afterY);
-
-  doc.setFont(FONT_NAME, 'bold');
-  doc.setTextColor(...SALE_RED);
-  const saveStr = `Tiết kiệm ${formatVND(totals.totalDiscount)}${
-    totals.discountPercent > 0 ? ` (${totals.discountPercent}%)` : ''
-  }`;
-  doc.text(saveStr, marginX + 29.5, afterY);
-  const saveW = doc.getTextWidth(saveStr);
-
-  doc.setFont(FONT_NAME, 'normal');
-  doc.setTextColor(...TEXT);
-  doc.text(
-    `  ·  Bình quân ${formatVND(totals.perYear)}/năm (~${formatVND(totals.perMonth)}/tháng · ${totals.maxYears} năm)`,
-    marginX + 29.5 + saveW,
-    afterY
-  );
-  afterY += 7;
+  afterY += wordsLines.length * 4.4 + 5;
 
   drawPolicyBlock(doc, policy, afterY, pageWidth, marginX);
   addPageNumbers(doc, marginX);

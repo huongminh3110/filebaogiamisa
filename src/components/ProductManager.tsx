@@ -239,6 +239,10 @@ export default function ProductManager({
                         <span className="inline-block px-1.5 py-0.5 text-[11px] font-semibold bg-[#9BE931] text-[#0F294A] rounded">
                           Tùy chỉnh
                         </span>
+                      ) : item.isEdited ? (
+                        <span className="inline-block px-1.5 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300 rounded">
+                          Đã sửa
+                        </span>
                       ) : (
                         <span className="text-[11px] text-[#6B7280]">Gốc MISA</span>
                       )}
@@ -249,9 +253,9 @@ export default function ProductManager({
                       </div>
                     )}
                     {item.bonusNote && (
-                      <div className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#DC2626]">
-                        <Gift className="w-3.5 h-3.5 shrink-0" />
-                        <span>{item.bonusNote}</span>
+                      <div className="mt-1 flex items-start gap-1.5 text-[11.5px] font-semibold text-[#DC2626] leading-snug">
+                        <Gift className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                        <span className="whitespace-pre-line">{item.bonusNote}</span>
                       </div>
                     )}
                   </td>
@@ -282,37 +286,36 @@ export default function ProductManager({
                         <ShoppingCart className="w-3.5 h-3.5" />
                       </button>
 
+                      <button
+                        type="button"
+                        onClick={() => onEditCustom(item)}
+                        title="Sửa trực tiếp sản phẩm / dịch vụ"
+                        aria-label={`Sửa ${item.name}`}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11.5px] font-semibold text-[#0F294A] bg-white border border-[#CBD5E1] rounded hover:bg-slate-100 cursor-pointer"
+                      >
+                        <Edit2 className="w-3 h-3" />
+                        <span>Sửa</span>
+                      </button>
+
                       {item.isCustom ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => onEditCustom(item)}
-                            title="Sửa sản phẩm"
-                            aria-label={`Sửa ${item.name}`}
-                            className="p-1.5 text-[#0F294A] bg-white border border-[#CBD5E1] rounded hover:bg-slate-100 cursor-pointer"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDeleteCustom(item.id)}
-                            title="Xóa sản phẩm"
-                            aria-label={`Xóa ${item.name}`}
-                            className="p-1.5 text-red-600 bg-white border border-[#CBD5E1] rounded hover:bg-red-50 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteCustom(item.id)}
+                          title="Xóa sản phẩm"
+                          aria-label={`Xóa ${item.name}`}
+                          className="p-1.5 text-red-600 bg-white border border-[#CBD5E1] rounded hover:bg-red-50 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => onCloneToCustom(item)}
-                          title="Nhân bản thành mục tùy chỉnh để sửa giá / quà tặng"
+                          title="Nhân bản thành một dòng sản phẩm riêng"
                           aria-label={`Nhân bản ${item.name}`}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[11.5px] font-medium text-[#0F294A] bg-white border border-[#CBD5E1] rounded hover:bg-slate-100 cursor-pointer"
+                          className="p-1.5 text-[#0F294A] bg-white border border-[#CBD5E1] rounded hover:bg-slate-100 cursor-pointer"
                         >
-                          <Copy className="w-3 h-3" />
-                          <span>Nhân bản</span>
+                          <Copy className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>

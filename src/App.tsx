@@ -27,6 +27,7 @@ import ProductManager from './components/ProductManager';
 import PdfPreviewModal from './components/PdfPreviewModal';
 
 const LS_CUSTOM_CATALOG = 'misa_custom_catalog_v2';
+const LS_CATALOG_OVERRIDES = 'misa_catalog_overrides_v1';
 const OLD_DEFAULT_DEADLINE = 'Ưu đãi giảm sâu · Áp dụng trong 15 ngày kể từ ngày lập';
 const LS_DRAFTS = 'misa_quote_drafts_v2';
 const LS_POLICY = 'misa_policy_config_v2';
@@ -102,6 +103,11 @@ export default function App() {
   const [customItems, setCustomItems] = useState<CatalogItem[]>(() =>
     readStorage<CatalogItem[]>(LS_CUSTOM_CATALOG, [])
   );
+  const [catalogOverrides, setCatalogOverrides] = useState<
+    Record<string, Partial<CatalogItem>>
+  >(() =>
+    readStorage<Record<string, Partial<CatalogItem>>>(LS_CATALOG_OVERRIDES, {})
+  );
   const [drafts, setDrafts] = useState<QuoteDraft[]>(() =>
     readStorage<QuoteDraft[]>(LS_DRAFTS, [])
   );
@@ -144,10 +150,23 @@ export default function App() {
     []
   );
 
-  const fullCatalog = useMemo(
-    () => [...DEFAULT_CATALOG, ...customItems],
-    [customItems]
-  );
+  const fullCatalog = useMemo(() => {
+    const mergedDefaults = DEFAULT_CATALOG.map((item) => {
+      const override = catalogOverrides[item.id];
+      if (!override) return item;
+      return {
+        ...item,
+        ...override,
+        id: item.id,
+        isCustom: false,
+        isEdited: true,
+      };
+    });
+    return [...mergedDefaults, ...customItems];
+  }, [catalogOverrides, customItems]);
+
+  const modifiedCatalogCount =
+    customItems.length + Object.keys(catalogOverrides).length;
 
   const cartItemIds = useMemo(() => new Set(cart.map((c) => c.id)), [cart]);
 
@@ -164,6 +183,17 @@ export default function App() {
       // ignore quota errors
     }
   }, [customItems]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        LS_CATALOG_OVERRIDES,
+        JSON.stringify(catalogOverrides)
+      );
+    } catch {
+      // ignore quota errors
+    }
+  }, [catalogOverrides]);
 
   useEffect(() => {
     try {
@@ -345,14 +375,71 @@ export default function App() {
     showToast(`Đã nạp Phương án ${key} vào Giỏ hàng để chỉnh sửa.`);
   };
 
-  // Custom catalog CRUD & JSON backup
+  const syncItemAcrossQuotes = useCallback(
+    (targetId: string, updated: CatalogItem) => {
+      const applyPatch = (it: CartItem): CartItem => {
+        if (it.id !== targetId) return it;
+        return {
+          ...it,
+          groupId: updated.groupId,
+          subGroup: updated.subGroup,
+          name: updated.name,
+          unit: updated.unit,
+          listPrice: updated.listPrice,
+          salePrice: updated.salePrice,
+          unitPrice: updated.salePrice,
+          years: updated.years,
+          bonusNote: updated.bonusNote,
+          desc: updated.desc,
+          isEdited: updated.isEdited,
+        };
+      };
+
+      setCart((prev) => prev.map(applyPatch));
+      setPlans((prev) => {
+        let changed = false;
+        const next: QuotePlans = { ...prev };
+        (['A', 'B', 'C', 'D'] as PlanKey[]).forEach((k) => {
+          const plan = next[k];
+          if (plan && plan.items.some((it) => it.id === targetId)) {
+            changed = true;
+            next[k] = { ...plan, items: plan.items.map(applyPatch) };
+          }
+        });
+        return changed ? next : prev;
+      });
+    },
+    []
+  );
+
+  // Custom & template catalog CRUD & JSON backup
   const handleSaveCustomItem = (data: CustomItemFormData) => {
     if (customModal.editing) {
-      const targetId = customModal.editing.id;
-      setCustomItems((prev) =>
-        prev.map((it) => (it.id === targetId ? { ...it, ...data } : it))
-      );
-      showToast(`Đã cập nhật mục "${data.name}".`);
+      const editing = customModal.editing;
+      const targetId = editing.id;
+
+      if (editing.isCustom) {
+        const updatedItem: CatalogItem = { ...editing, ...data, isCustom: true };
+        setCustomItems((prev) =>
+          prev.map((it) => (it.id === targetId ? updatedItem : it))
+        );
+        syncItemAcrossQuotes(targetId, updatedItem);
+      } else {
+        const updatedItem: CatalogItem = {
+          ...editing,
+          ...data,
+          id: targetId,
+          isCustom: false,
+          isEdited: true,
+        };
+        setCatalogOverrides((prev) => ({
+          ...prev,
+          [targetId]: { ...data },
+        }));
+        syncItemAcrossQuotes(targetId, updatedItem);
+      }
+
+      showToast(`Đã cập nhật "${data.name}" trực tiếp trên danh mục và báo giá.`);
     } else {
       const created: CatalogItem = {
         ...data,
@@ -361,6 +448,23 @@ export default function App() {
       };
       setCustomItems((prev) => [...prev, created]);
       showToast(`Đã thêm mục tùy chỉnh "${data.name}".`);
+    }
+    setCustomModal({ open: false, groupId: 'group_1', editing: null });
+  };
+
+  const handleRevertDefaultItem = (id: string) => {
+    const original = DEFAULT_CATALOG.find((it) => it.id === id);
+    setCatalogOverrides((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    if (original) {
+      syncItemAcrossQuotes(id, { ...original, isEdited: false });
+      showToast(`Đã khôi phục "${original.name}" về bản gốc.`);
+    } else {
+      showToast('Đã khôi phục mục về bản gốc.');
     }
     setCustomModal({ open: false, groupId: 'group_1', editing: null });
   };
@@ -376,6 +480,7 @@ export default function App() {
       id: `custom_clone_${Date.now()}`,
       name: `${item.name} (bản sửa)`,
       isCustom: true,
+      isEdited: false,
     };
     setCustomItems((prev) => [cloned, ...prev]);
     setCustomModal({ open: true, groupId: cloned.groupId, editing: cloned });
@@ -383,7 +488,11 @@ export default function App() {
   };
 
   const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(customItems, null, 2)], {
+    const payload = {
+      customItems,
+      catalogOverrides,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json;charset=utf-8',
     });
     const url = URL.createObjectURL(blob);
@@ -392,7 +501,9 @@ export default function App() {
     a.download = `misa-danh-muc-tuy-chinh-${getTodayIso()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Đã xuất ${customItems.length} mục tùy chỉnh ra file JSON.`);
+    showToast(
+      `Đã xuất ${customItems.length} mục tùy chỉnh và ${Object.keys(catalogOverrides).length} bản mẫu đã sửa ra file JSON.`
+    );
   };
 
   const handleImportJson = (e: ChangeEvent<HTMLInputElement>) => {
@@ -404,9 +515,17 @@ export default function App() {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || '[]'));
-        if (!Array.isArray(parsed)) {
-          throw new Error('Invalid array');
+        const isLegacyArray = Array.isArray(parsed);
+        const rawCustomList = isLegacyArray
+          ? parsed
+          : Array.isArray(parsed?.customItems)
+          ? parsed.customItems
+          : null;
+
+        if (!rawCustomList) {
+          throw new Error('Invalid format');
         }
+
         const validGroups = new Set<GroupId>([
           'group_1',
           'group_2',
@@ -415,24 +534,30 @@ export default function App() {
           'group_5',
           'group_6',
         ]);
-        const normalized: CatalogItem[] = parsed
-          .filter((row) => row && typeof row.name === 'string' && row.name.trim())
-          .map((row, idx) => {
+        const normalized: CatalogItem[] = rawCustomList
+          .filter((row: Record<string, unknown>) => row && typeof row.name === 'string' && row.name.trim())
+          .map((row: Record<string, unknown>, idx: number) => {
             const listPrice = Math.max(0, Number(row.listPrice) || 0);
             const salePrice =
               row.salePrice !== undefined
                 ? Math.max(0, Number(row.salePrice) || 0)
                 : listPrice;
+            const groupId = validGroups.has(row.groupId as GroupId)
+              ? (row.groupId as GroupId)
+              : 'group_1';
             return {
               id:
                 typeof row.id === 'string' && row.id.startsWith('custom_')
                   ? row.id
                   : `custom_imp_${Date.now()}_${idx}`,
-              groupId: validGroups.has(row.groupId) ? row.groupId : 'group_1',
+              groupId,
               subGroup:
                 typeof row.subGroup === 'string' ? row.subGroup : 'Mục tùy chỉnh',
-              name: row.name.trim(),
-              unit: typeof row.unit === 'string' && row.unit.trim() ? row.unit.trim() : '1 gói',
+              name: String(row.name).trim(),
+              unit:
+                typeof row.unit === 'string' && row.unit.trim()
+                  ? row.unit.trim()
+                  : '1 gói',
               listPrice,
               salePrice,
               years: Math.max(0, Number(row.years) || 1),
@@ -443,7 +568,32 @@ export default function App() {
           });
 
         setCustomItems(normalized);
-        showToast(`Đã nhập thành công ${normalized.length} mục tùy chỉnh.`);
+
+        let overrideCount = 0;
+        if (
+          !isLegacyArray &&
+          parsed?.catalogOverrides &&
+          typeof parsed.catalogOverrides === 'object' &&
+          !Array.isArray(parsed.catalogOverrides)
+        ) {
+          const defaultIds = new Set(DEFAULT_CATALOG.map((it) => it.id));
+          const nextOverrides: Record<string, Partial<CatalogItem>> = {};
+          Object.entries(
+            parsed.catalogOverrides as Record<string, Partial<CatalogItem>>
+          ).forEach(([id, val]) => {
+            if (defaultIds.has(id) && val && typeof val === 'object') {
+              nextOverrides[id] = val;
+              overrideCount += 1;
+            }
+          });
+          setCatalogOverrides(nextOverrides);
+        }
+
+        showToast(
+          overrideCount > 0
+            ? `Đã nhập ${normalized.length} mục tùy chỉnh và ${overrideCount} bản mẫu đã sửa.`
+            : `Đã nhập thành công ${normalized.length} mục tùy chỉnh.`
+        );
       } catch {
         showToast('File JSON không đúng định dạng danh mục.', 'error');
       }
@@ -527,14 +677,14 @@ export default function App() {
       return {
         items: plans[finalPlanKey]!.items,
         voucher: plans[finalPlanKey]!.voucher,
-        title: `BÁO GIÁ CHỐT ĐƠN — PHƯƠNG ÁN ${finalPlanKey}`,
+        title: '',
         shortLabel: `Phương án ${finalPlanKey}`,
       };
     }
     return {
       items: cart,
       voucher,
-      title: 'CHI TIẾT BÁO GIÁ CHỐT ĐƠN',
+      title: '',
       shortLabel: undefined,
     };
   }, [finalPlanKey, plans, cart, voucher]);
@@ -686,7 +836,7 @@ export default function App() {
             <CatalogSection
               catalog={fullCatalog}
               cartItemIds={cartItemIds}
-              customCount={customItems.length}
+              customCount={modifiedCatalogCount}
               showInternalFlagsInPrint={showInternalFlagsInPrint}
               onToggleInternalFlagsInPrint={setShowInternalFlagsInPrint}
               onAddToCart={(it) => handleAddToCart(it, 1)}
@@ -713,6 +863,13 @@ export default function App() {
                 plans={plans}
                 finalPlanKey={finalPlanKey}
                 onSwitchSource={setFinalPlanKey}
+                onEditItem={(it) =>
+                  setCustomModal({
+                    open: true,
+                    groupId: it.groupId,
+                    editing: fullCatalog.find((c) => c.id === it.id) || it,
+                  })
+                }
                 onGoToCatalog={() => setActiveTab('catalog')}
               />
             </div>
@@ -741,7 +898,7 @@ export default function App() {
           <>
             <ProductManager
               catalog={fullCatalog}
-              customCount={customItems.length}
+              customCount={modifiedCatalogCount}
               onOpenAddModal={(groupId) =>
                 setCustomModal({ open: true, groupId, editing: null })
               }
@@ -771,6 +928,13 @@ export default function App() {
             plans={plans}
             finalPlanKey={finalPlanKey}
             onSwitchSource={setFinalPlanKey}
+            onEditItem={(it) =>
+              setCustomModal({
+                open: true,
+                groupId: it.groupId,
+                editing: fullCatalog.find((c) => c.id === it.id) || it,
+              })
+            }
             onGoToCatalog={() => setActiveTab('catalog')}
           />
         )}
@@ -813,6 +977,7 @@ export default function App() {
           setCustomModal({ open: false, groupId: 'group_1', editing: null })
         }
         onSave={handleSaveCustomItem}
+        onRevert={handleRevertDefaultItem}
       />
 
       {/* Restore Defaults Confirmation Modal (No window.confirm) */}
@@ -827,7 +992,7 @@ export default function App() {
               Khôi phục danh mục gốc?
             </h3>
             <p className="text-[13px] text-[#6B7280] mb-4">
-              Thao tác này sẽ xóa toàn bộ {customItems.length} mục tùy chỉnh đã lưu trong LocalStorage và giữ lại danh mục bán lẻ MISA mặc định.
+              Thao tác này sẽ xóa toàn bộ {customItems.length} mục tùy chỉnh và hoàn tác {Object.keys(catalogOverrides).length} bản mẫu đã sửa trong trình duyệt về danh mục MISA mặc định.
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
@@ -841,8 +1006,9 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setCustomItems([]);
+                  setCatalogOverrides({});
                   setResetConfirmOpen(false);
-                  showToast('Đã khôi phục danh mục gốc.');
+                  showToast('Đã khôi phục toàn bộ danh mục gốc.');
                 }}
                 className="px-3.5 py-1.5 text-[13px] font-semibold text-white bg-red-600 rounded-md hover:bg-red-700 cursor-pointer"
               >

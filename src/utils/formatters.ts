@@ -171,7 +171,7 @@ export function buildZaloMessage(
   lines.push(`• Tổng giá niêm yết: ${formatVND(totals.listTotal)}`);
   if (totals.totalDiscount > 0) {
     lines.push(
-      `• TỔNG ƯU ĐÃI GIẢM GIÁ / TIẾT KIỆM: -${formatVND(totals.totalDiscount)} (${totals.discountPercent}%)`
+      `• TỔNG ƯU ĐÃI GIẢM GIÁ / TIẾT KIỆM: -${formatVND(totals.totalDiscount)}`
     );
   }
   if (meta.vatRate > 0) {

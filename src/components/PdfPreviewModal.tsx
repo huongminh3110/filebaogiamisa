@@ -262,6 +262,10 @@ export default function PdfPreviewModal({
               </div>
             </div>
 
+            <p className="-mt-2 text-[12px] italic text-[#374151]">
+              MISA xin gửi tới khách hàng báo giá chi tiết sản phẩm dịch vụ đã lựa chọn như sau:
+            </p>
+
             {/* BODY CONTENT */}
             {effectiveMode === 'compare' ? (
               <div className="space-y-3">
@@ -334,12 +338,15 @@ export default function PdfPreviewModal({
                                           </span>
                                         )}
                                       </div>
+                                      <div className="text-[11.5px] text-[#6B7280]">
+                                        {it.unit}
+                                      </div>
                                       <div className="text-[12px] font-bold text-[#0F294A] tabular-nums">
                                         {formatVND(it.unitPrice * it.qty)}
                                       </div>
                                       {it.bonusNote && (
-                                        <div className="text-[11.5px] font-medium text-[#15803D]">
-                                          • {it.bonusNote}
+                                        <div className="text-[11.5px] font-medium text-[#15803D] whitespace-pre-line leading-snug">
+                                          {it.bonusNote}
                                         </div>
                                       )}
                                       {it.desc && (
@@ -383,7 +390,7 @@ export default function PdfPreviewModal({
                             className="text-right font-bold text-[#DC2626] tabular-nums print-sale-red"
                           >
                             {compareTotalsMap[k].totalDiscount > 0
-                              ? `-${formatVND(compareTotalsMap[k].totalDiscount)} (${compareTotalsMap[k].discountPercent}%)`
+                              ? `-${formatVND(compareTotalsMap[k].totalDiscount)}`
                               : '0đ'}
                           </td>
                         ))}
@@ -450,16 +457,20 @@ export default function PdfPreviewModal({
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-[14px] font-bold text-[#0F294A]">
-                    {orderTitle}
-                  </h3>
-                  {finalPlanKey && (
-                    <span className="px-2 py-0.5 text-[11.5px] font-bold rounded bg-[#9BE931] text-[#0F294A] print-exact-accent">
-                      Đã chọn PA {finalPlanKey}
-                    </span>
-                  )}
-                </div>
+                {(orderTitle || finalPlanKey) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {orderTitle && (
+                      <h3 className="text-[14px] font-bold text-[#0F294A]">
+                        {orderTitle}
+                      </h3>
+                    )}
+                    {finalPlanKey && (
+                      <span className="px-2 py-0.5 text-[11.5px] font-bold rounded bg-[#9BE931] text-[#0F294A] print-exact-accent">
+                        Đã chọn PA {finalPlanKey}
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="overflow-x-auto">
                   <table className="misa-table text-[12.5px]">
@@ -502,13 +513,13 @@ export default function PdfPreviewModal({
                                 </div>
                               )}
                               {item.bonusNote && (
-                                <div className="text-[11.5px] font-semibold text-[#15803D]">
-                                  • {item.bonusNote}
+                                <div className="text-[11.5px] font-semibold text-[#15803D] whitespace-pre-line leading-snug">
+                                  {item.bonusNote}
                                 </div>
                               )}
                             </td>
                             <td className="tabular-nums">
-                              {item.qty} × {item.unit}
+                              {item.qty > 1 ? `${item.qty} × ${item.unit}` : item.unit}
                             </td>
                             <td className="text-right tabular-nums">
                               {lineDiscount > 0 ? (
@@ -561,11 +572,6 @@ export default function PdfPreviewModal({
                           </td>
                           <td className="text-right font-bold text-[#DC2626] tabular-nums print-sale-red">
                             -{formatVND(totals.totalDiscount)}
-                            {totals.discountPercent > 0 && (
-                              <div className="text-[11px]">
-                                (Giảm {totals.discountPercent}%)
-                              </div>
-                            )}
                           </td>
                         </tr>
                       )}
@@ -596,27 +602,11 @@ export default function PdfPreviewModal({
                   </table>
                 </div>
 
-                <div className="text-[12.5px] space-y-1">
-                  <div>
-                    <strong className="text-[#0F294A]">Số tiền bằng chữ: </strong>
-                    <span className="italic">
-                      {numberToVietnameseWords(totals.grandTotal)}
-                    </span>
-                  </div>
-                  <div>
-                    <strong className="text-[#0F294A]">Phân tích chi phí: </strong>
-                    <strong className="text-[#DC2626] tabular-nums print-sale-red">
-                      Tiết kiệm {formatVND(totals.totalDiscount)}
-                      {totals.discountPercent > 0
-                        ? ` (${totals.discountPercent}%)`
-                        : ''}
-                    </strong>{' '}
-                    · Bình quân{' '}
-                    <span className="tabular-nums">
-                      {formatVND(totals.perYear)}/năm (~
-                      {formatVND(totals.perMonth)}/tháng · {totals.maxYears} năm)
-                    </span>
-                  </div>
+                <div className="text-[12.5px]">
+                  <strong className="text-[#0F294A]">Số tiền bằng chữ: </strong>
+                  <span className="italic">
+                    {numberToVietnameseWords(totals.grandTotal)}
+                  </span>
                 </div>
               </div>
             )}
