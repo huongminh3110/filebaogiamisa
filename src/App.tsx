@@ -95,10 +95,7 @@ export default function App() {
       quoteTitle: savedWorkspace.meta?.quoteTitle || 'BẢNG BÁO GIÁ PHẦN MỀM MISA',
       quoteDate: savedWorkspace.meta?.quoteDate || getTodayIso(),
       voucherDeadline: rawDeadline === OLD_DEFAULT_DEADLINE ? '' : rawDeadline,
-      vatRate:
-        typeof savedWorkspace.meta?.vatRate === 'number'
-          ? savedWorkspace.meta.vatRate
-          : 0,
+      vatRate: 0,
       consultant: savedWorkspace.meta?.consultant || '',
     };
   });
@@ -498,7 +495,7 @@ export default function App() {
       quoteDate: safeMeta.quoteDate || getTodayIso(),
       voucherDeadline:
         loadedDeadline === OLD_DEFAULT_DEADLINE ? '' : loadedDeadline,
-      vatRate: typeof safeMeta.vatRate === 'number' ? safeMeta.vatRate : 0,
+      vatRate: 0,
       consultant: safeMeta.consultant || '',
     });
     setCart(loadedCart);

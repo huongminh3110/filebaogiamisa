@@ -121,13 +121,6 @@ export default function HeaderBlock({
                 {formatDateVN(meta.quoteDate)}
               </strong>
             </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              VAT:{' '}
-              <strong className="font-semibold text-[#111827] tabular-nums">
-                {meta.vatRate}%
-              </strong>
-            </span>
             {trimmedConsultant && (
               <>
                 <span aria-hidden="true">·</span>
@@ -360,7 +353,7 @@ export default function HeaderBlock({
               />
             </div>
 
-            <div>
+            <div className="lg:col-span-2">
               <label
                 htmlFor="quote-date"
                 className="block text-[12px] font-semibold text-[#111827] mb-1"
@@ -372,27 +365,6 @@ export default function HeaderBlock({
                 type="date"
                 value={meta.quoteDate}
                 onChange={(e) => updateField('quoteDate', e.target.value)}
-                className="w-full px-3 py-1.5 text-[13px] text-[#111827] tabular-nums bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:ring-2 focus:ring-[#9BE931] focus:border-[#0F294A]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="quote-vat"
-                className="block text-[12px] font-semibold text-[#111827] mb-1"
-              >
-                Thuế VAT (%)
-              </label>
-              <input
-                id="quote-vat"
-                type="number"
-                min={0}
-                max={20}
-                step={1}
-                value={meta.vatRate}
-                onChange={(e) =>
-                  updateField('vatRate', Math.max(0, Math.min(20, Number(e.target.value) || 0)))
-                }
                 className="w-full px-3 py-1.5 text-[13px] text-[#111827] tabular-nums bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:ring-2 focus:ring-[#9BE931] focus:border-[#0F294A]"
               />
             </div>

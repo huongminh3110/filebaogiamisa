@@ -264,7 +264,7 @@ function drawLetterhead(
   doc.setFont(FONT_NAME, 'normal');
   doc.setFontSize(8.4);
   doc.setTextColor(...MUTED);
-  const metaLine1 = `Ngày lập: ${formatDateVN(meta.quoteDate)}  ·  VAT: ${meta.vatRate}%`;
+  const metaLine1 = `Ngày lập: ${formatDateVN(meta.quoteDate)}`;
   const metaLines1 = doc.splitTextToSize(metaLine1, infoRightW);
   doc.text(metaLines1, pageWidth - marginX, rightInfoY, { align: 'right' });
   rightInfoY += metaLines1.length * 4.1;

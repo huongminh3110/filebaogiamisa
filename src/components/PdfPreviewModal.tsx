@@ -249,10 +249,6 @@ export default function PdfPreviewModal({
                   Ngày lập:{' '}
                   <strong className="font-semibold text-[#111827] tabular-nums">
                     {formatDateVN(meta.quoteDate)}
-                  </strong>{' '}
-                  · VAT:{' '}
-                  <strong className="font-semibold text-[#111827] tabular-nums">
-                    {meta.vatRate}%
                   </strong>
                 </div>
                 {consultant && (
